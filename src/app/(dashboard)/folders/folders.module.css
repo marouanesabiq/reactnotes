@@ -1,0 +1,23 @@
+.page { max-width: 1100px; animation: slideUp var(--transition-base) ease; }
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.title { font-size: 1.5rem; font-weight: 700; }
+.subtitle { font-size: 0.875rem; color: var(--text-secondary); margin-top: 2px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+
+.folderCard { padding: 20px; animation: slideUp var(--transition-base) ease; position: relative; }
+
+.folderIcon {
+  width: 44px; height: 44px; border-radius: var(--radius-md);
+  background: rgba(6, 182, 212, 0.12); color: var(--accent-cyan);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 14px;
+}
+
+.folderName { font-size: 1rem; font-weight: 600; margin-bottom: 8px; }
+
+.folderMeta { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.noteCount { display: flex; align-items: center; gap: 5px; font-size: 0.8125rem; color: var(--text-secondary); }
+.lastModified { font-size: 0.75rem; color: var(--text-muted); }
+
+.folderActions { display: flex; gap: 4px; }

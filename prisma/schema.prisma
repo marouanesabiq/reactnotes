@@ -1,0 +1,163 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  password    String    @db.VarChar(128)
+  lastLogin   DateTime? @map("last_login")
+  isSuperuser Boolean   @default(false) @map("is_superuser")
+  username    String    @unique @db.VarChar(150)
+  firstName   String    @default("") @map("first_name") @db.VarChar(150)
+  lastName    String    @default("") @map("last_name") @db.VarChar(150)
+  email       String    @default("") @db.VarChar(254)
+  isStaff     Boolean   @default(false) @map("is_staff")
+  isActive    Boolean   @default(true) @map("is_active")
+  dateJoined  DateTime  @default(now()) @map("date_joined")
+
+  notes         Note[]
+  comments      Comment[]
+  folders       Folder[]
+  sharings      Sharing[]
+  notifications Notification[]
+  profile       Profile?
+
+  @@map("auth_user")
+}
+
+model Note {
+  id               Int      @id @default(autoincrement())
+  title            String   @db.VarChar(200)
+  content          String   @db.LongText
+  dateCreation     DateTime @default(now()) @map("date_creation")
+  dateModification DateTime @updatedAt @map("date_modification")
+  ownerId          Int      @map("owner_id")
+
+  owner    User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  comments Comment[]
+  versions Version[]
+  noteTags NoteTag[]
+  sharings Sharing[]
+  folders  NoteFolder[]
+
+  @@index([ownerId])
+  @@map("notes_app_note")
+}
+
+model Comment {
+  id              Int      @id @default(autoincrement())
+  content         String   @db.LongText
+  dateCommentaire DateTime @default(now()) @map("date_commentaire")
+  noteId          Int      @map("note_id")
+  authorId        Int      @map("author_id")
+
+  note   Note @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([noteId])
+  @@index([authorId])
+  @@map("notes_app_comment")
+}
+
+model Version {
+  id          Int      @id @default(autoincrement())
+  content     String   @db.LongText
+  dateVersion DateTime @default(now()) @map("date_version")
+  noteId      Int      @map("note_id")
+
+  note Note @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  @@index([noteId])
+  @@map("notes_app_version")
+}
+
+model Tag {
+  id       Int       @id @default(autoincrement())
+  name     String    @db.VarChar(50)
+  noteTags NoteTag[]
+
+  @@map("notes_app_tag")
+}
+
+model NoteTag {
+  id     Int @id @default(autoincrement())
+  noteId Int @map("note_id")
+  tagId  Int @map("tag_id")
+
+  note Note @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([noteId, tagId])
+  @@index([noteId])
+  @@index([tagId])
+  @@map("notes_app_notetag")
+}
+
+model Folder {
+  id      Int    @id @default(autoincrement())
+  name    String @db.VarChar(100)
+  ownerId Int    @map("owner_id")
+
+  owner User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  notes NoteFolder[]
+
+  @@index([ownerId])
+  @@map("notes_app_folder")
+}
+
+model NoteFolder {
+  id       Int @id @default(autoincrement())
+  noteId   Int @map("note_id")
+  folderId Int @map("folder_id")
+
+  note   Note   @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  folder Folder @relation(fields: [folderId], references: [id], onDelete: Cascade)
+
+  @@unique([noteId, folderId])
+  @@index([noteId])
+  @@index([folderId])
+  @@map("notes_app_note_folders")
+}
+
+model Sharing {
+  id         Int    @id @default(autoincrement())
+  permission String @db.VarChar(1)
+  noteId     Int    @map("note_id")
+  userId     Int    @map("user_id")
+
+  note Note @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([noteId])
+  @@index([userId])
+  @@map("notes_app_sharing")
+}
+
+model Notification {
+  id      Int      @id @default(autoincrement())
+  message String   @db.VarChar(255)
+  read    Boolean  @default(false)
+  date    DateTime @default(now())
+  userId  Int      @map("user_id")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("notes_app_notification")
+}
+
+model Profile {
+  id     Int    @id @default(autoincrement())
+  bio    String @default("") @db.LongText
+  photo  String @default("") @db.VarChar(100)
+  userId Int    @unique @map("user_id")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notes_app_profile")
+}
